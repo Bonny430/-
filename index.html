@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蠟燭燃燒的科學</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        /* 蠟燭火焰動畫 */
+        .flame-container {
+            position: relative;
+            width: 60px;
+            height: 120px;
+            margin: 0 auto;
+        }
+
+        .flame {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, #ff9d00 0%, #ffeb3b 50%, transparent 100%);
+            border-radius: 50% 50% 20% 20% / 60% 60% 40% 40%;
+            position: absolute;
+            bottom: 0;
+            transform-origin: bottom center;
+            animation: flicker 0.1s ease-in-out infinite alternate;
+            box-shadow: 0 0 40px 10px rgba(255, 165, 0, 0.4);
+        }
+
+        .flame-inner {
+            width: 50%;
+            height: 50%;
+            background: linear-gradient(to top, #ffffff 0%, #a2d2ff 100%);
+            border-radius: 50% 50% 20% 20% / 60% 60% 40% 40%;
+            position: absolute;
+            bottom: 10%;
+            left: 25%;
+        }
+
+        .wick {
+            width: 4px;
+            height: 30px;
+            background: #333;
+            position: absolute;
+            bottom: -20px;
+            left: 28px;
+            border-radius: 2px;
+        }
+
+        .candle-body {
+            width: 60px;
+            height: 150px;
+            background: linear-gradient(to right, #e2e8f0, #ffffff, #e2e8f0);
+            border-radius: 4px;
+            margin: 0 auto;
+            position: relative;
+            box-shadow: inset 0 10px 10px rgba(0,0,0,0.05), 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .melted-wax {
+            width: 66px;
+            height: 20px;
+            background: #ffffff;
+            border-radius: 50%;
+            position: absolute;
+            top: -10px;
+            left: -3px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-1deg); }
+            20% { transform: scale(1.02) rotate(1deg); }
+            40% { transform: scale(0.98) rotate(-2deg); }
+            60% { transform: scale(1.05) rotate(2deg); }
+            80% { transform: scale(0.95) rotate(-1deg); }
+            100% { transform: scale(1) rotate(1deg); }
+        }
+
+        /* 漸層文字與卡片 */
+        .text-gradient {
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        /* 新增粒子動畫樣式 */
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 10;
+        }
+        
+        .particle-wax { background-color: #fbbf24; width: 6px; height: 6px; box-shadow: 0 0 5px #fbbf24; }
+        .particle-o2 { background-color: #94a3b8; width: 8px; height: 8px; box-shadow: 0 0 5px #94a3b8; }
+        .particle-co2 { background-color: #10b981; width: 10px; height: 10px; box-shadow: 0 0 5px #10b981; }
+        .particle-h2o { background-color: #60a5fa; width: 8px; height: 8px; box-shadow: 0 0 5px #60a5fa; }
+        .particle-c { background-color: #334155; width: 4px; height: 4px; box-shadow: 0 0 2px #334155; }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 0.8; }
+            100% { transform: translateY(-60px) scale(1.5); opacity: 0; }
+        }
+        @keyframes floatIn {
+            0% { transform: translateX(var(--start-x)) translateY(var(--start-y)); opacity: 0; }
+            20% { opacity: 0.8; }
+            100% { transform: translateX(0) translateY(0); opacity: 0; }
+        }
+        @keyframes floatOut {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.8; }
+            100% { transform: translate(var(--end-x), var(--end-y)) scale(1.5); opacity: 0; }
+        }
+        
+        .hidden-flame .flame, .hidden-flame .flame-inner {
+            display: none;
+            animation: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-20 antialiased">
+
+    <!-- 頂部區塊 -->
+    <header class="bg-slate-900 text-white py-16 px-6 relative overflow-hidden">
+        <div class="absolute inset-0 opacity-20">
+            <div class="absolute top-0 left-1/4 w-96 h-96 bg-amber-500 rounded-full mix-blend-screen filter blur-3xl opacity-50 animate-pulse"></div>
+            <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-red-500 rounded-full mix-blend-screen filter blur-3xl opacity-50"></div>
+        </div>
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            <h1 class="text-4xl md:text-5xl font-black mb-4">蠟燭燃燒的科學</h1>
+            <p class="text-lg md:text-xl text-slate-300">揭開生活中最常見的化學反應：物質的轉換與能量的釋放</p>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 -mt-8 relative z-20">
+        
+        <!-- 核心總覽卡片 (改為互動動畫版) -->
+        <div class="glass-card rounded-2xl p-8 mb-12 flex flex-col items-center gap-8">
+            
+            <!-- 動畫展示區 -->
+            <div id="animation-stage" class="relative w-full max-w-md h-64 flex flex-col items-center justify-end pb-4 border-b border-slate-200 overflow-hidden">
+                <div id="candle-model" class="hidden-flame">
+                    <div class="flame-container relative z-20">
+                        <div class="flame"></div>
+                        <div class="flame-inner"></div>
+                        <div class="wick"></div>
+                        <!-- 粒子生成中心點 -->
+                        <div id="particle-center" class="absolute bottom-4 left-1/2 -translate-x-1/2 w-2 h-2"></div>
+                    </div>
+                    <div class="candle-body">
+                        <div id="melted-wax-indicator" class="melted-wax opacity-0 transition-opacity duration-1000"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 動畫控制與解說區 -->
+            <div class="w-full text-center">
+                <h2 id="step-title" class="text-2xl font-bold text-slate-800 mb-2">未點燃的蠟燭</h2>
+                <p id="step-desc" class="text-slate-600 mb-6 h-12">點擊下方按鈕開始觀察蠟燭燃燒的微觀過程。</p>
+                
+                <div class="flex justify-center gap-4">
+                    <button id="btn-prev" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-slate-700 font-medium transition-colors disabled:opacity-50" disabled>上一步</button>
+                    <button id="btn-next" class="px-6 py-2 bg-amber-500 hover:bg-amber-600 rounded-lg text-white font-bold shadow-lg shadow-amber-500/30 transition-colors">點燃蠟燭 (下一步)</button>
+                    <button id="btn-reset" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-slate-700 font-medium transition-colors hidden">重置動畫</button>
+                </div>
+                
+                <!-- 步驟指示器 -->
+                <div class="flex justify-center gap-2 mt-6">
+                    <div class="step-dot w-3 h-3 rounded-full bg-amber-500 transition-colors"></div>
+                    <div class="step-dot w-3 h-3 rounded-full bg-slate-300 transition-colors"></div>
+                    <div class="step-dot w-3 h-3 rounded-full bg-slate-300 transition-colors"></div>
+                    <div class="step-dot w-3 h-3 rounded-full bg-slate-300 transition-colors"></div>
+                    <div class="step-dot w-3 h-3 rounded-full bg-slate-300 transition-colors"></div>
+                </div>
+            </div>
+
+            <!-- 化學式區 -->
+            <div class="w-full mt-4">
+                <div class="bg-slate-50 rounded-xl p-4 text-center border border-slate-200">
+                    <div class="text-lg md:text-xl font-mono font-bold text-slate-700">
+                        石蠟 + 氧氣 <span class="text-amber-500 mx-2">➔</span> 二氧化碳 + 水 + <span class="text-red-500">光與熱</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 區塊一：產生物質以什麼方式出現？ -->
+        <h2 class="text-3xl font-bold text-center mb-8">燃燒後，產生了什麼物質？<br><span class="text-xl text-slate-500 font-normal">它們如何呈現？我們該如何觀察？</span></h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+            
+            <!-- 產物 1：水 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-blue-900">1. 水 (H₂O)</h3>
+                </div>
+                <p class="text-slate-600 mb-4"><strong>呈現方式：氣態（水蒸氣）散失。</strong><br>在燃燒的高溫下，產生的水會直接變成肉眼看不見的水蒸氣，飄散到空氣中。</p>
+                <div class="bg-blue-50 text-blue-800 text-sm rounded-lg p-4">
+                    <strong>🔍 如何證明它的存在？</strong><br>
+                    將一個「乾燥、冰冷的燒杯」倒扣在火焰上方。幾秒鐘後，你會觀察到燒杯內壁變得模糊，出現細小的<strong>水滴（凝結現象）</strong>。
+                </div>
+            </div>
+
+            <!-- 產物 2：二氧化碳 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-emerald-900">2. 二氧化碳 (CO₂)</h3>
+                </div>
+                <p class="text-slate-600 mb-4"><strong>呈現方式：無色無味的氣體飄散。</strong><br>石蠟中的碳原子與空氣中的氧原子結合，形成二氧化碳氣體逸散。</p>
+                <div class="bg-emerald-50 text-emerald-800 text-sm rounded-lg p-4">
+                    <strong>🔍 如何證明它的存在？</strong><br>
+                    將燃燒上方收集到的氣體，通入「澄清石灰水」中。如果澄清石灰水變成<strong>混濁（產生碳酸鈣白色沉澱）</strong>，就證明有二氧化碳。
+                </div>
+            </div>
+
+            <!-- 產物 3：黑煙 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="w-12 h-12 rounded-full bg-slate-200 flex items-center justify-center text-slate-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800">3. 碳粒 / 黑煙 (C)</h3>
+                </div>
+                <p class="text-slate-600 mb-4"><strong>呈現方式：黑色固體微粒（黑煙）。</strong><br>這是一種<strong>「不完全燃燒」</strong>的副產物。當氧氣供應不足時，石蠟中的碳無法完全變成二氧化碳，就會以未燃燒的碳微粒形式出現。</p>
+                <div class="bg-slate-100 text-slate-800 text-sm rounded-lg p-4">
+                    <strong>🔍 如何證明它的存在？</strong><br>
+                    拿一片白色的陶瓷盤或玻片，快速從火焰最明亮的地方（外焰內部）掃過，表面會附著一層<strong>黑色的碳灰（燻黑）</strong>。
+                </div>
+            </div>
+
+            <!-- 產物 4：能量 -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hover:shadow-md transition-shadow">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-amber-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-amber-900">4. 光與熱 (能量)</h3>
+                </div>
+                <p class="text-slate-600 mb-4"><strong>呈現方式：發光與高溫。</strong><br>這不是「物質」，而是化學鍵斷裂與重新結合時所釋放出的「能量」。</p>
+                <div class="bg-amber-50 text-amber-800 text-sm rounded-lg p-4">
+                    <strong>🌡️ 燃燒的溫度分布：</strong><br>
+                    火焰分為三層：外焰（與氧氣接觸最充分，溫度最高）、內焰（發光最亮，因為有碳粒被燒紅）、焰心（溫度最低，主要是未燃燒的蠟蒸氣）。
+                </div>
+            </div>
+        </div>
+
+        <!-- 區塊二：其他物質（反應物）發生了什麼變化？ -->
+        <h2 class="text-3xl font-bold text-center mb-8 pt-8 border-t border-slate-200">其他物質便（變）成了什麼？<br><span class="text-xl text-slate-500 font-normal">固態蠟是如何一步步燃燒的？</span></h2>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8">
+            <p class="text-lg text-slate-700 mb-8 text-center">
+                蠟燭燃燒並不只是「固體直接著火」。參與反應的物質經歷了<strong>物理變化</strong>與<strong>化學變化</strong>的連續過程。
+            </p>
+
+            <div class="relative border-l-4 border-amber-300 ml-4 md:ml-12 space-y-8 pb-4">
+                
+                <!-- Step 1 -->
+                <div class="relative pl-8">
+                    <div class="absolute w-8 h-8 bg-amber-400 rounded-full -left-[18px] top-0 flex items-center justify-center text-white font-bold border-4 border-white shadow">1</div>
+                    <h4 class="text-xl font-bold text-slate-800">固態蠟：熔化 (物理變化)</h4>
+                    <p class="text-slate-600 mt-2">
+                        當我們點燃燭芯時，產生的熱量會先讓燭芯周圍的<strong>固態石蠟</strong>受熱，熔化變成<strong>液態的蠟油</strong>。此時物質性質沒有改變，只是狀態改變。
+                    </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="relative pl-8">
+                    <div class="absolute w-8 h-8 bg-amber-500 rounded-full -left-[18px] top-0 flex items-center justify-center text-white font-bold border-4 border-white shadow">2</div>
+                    <h4 class="text-xl font-bold text-slate-800">液態蠟油：毛細現象與汽化 (物理變化)</h4>
+                    <p class="text-slate-600 mt-2">
+                        液態蠟油會順著由棉線編織成的燭芯，利用<strong>「毛細現象」</strong>往上爬升。接近火焰高溫區時，液態蠟油受熱進一步<strong>汽化</strong>，變成看不見的<strong>「氣態蠟（蠟蒸氣）」</strong>。
+                        <br><span class="text-sm text-slate-500 mt-1 inline-block">💡 證明：如果在點燃的蠟燭剛吹熄時，立刻用打火機靠近那縷「白煙」（凝結的蠟蒸氣），火焰會順著白煙瞬間引燃蠟燭！</span>
+                    </p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="relative pl-8">
+                    <div class="absolute w-8 h-8 bg-red-500 rounded-full -left-[18px] top-0 flex items-center justify-center text-white font-bold border-4 border-white shadow">3</div>
+                    <h4 class="text-xl font-bold text-slate-800">氣態蠟與氧氣：燃燒 (化學變化)</h4>
+                    <p class="text-slate-600 mt-2">
+                        最後，只有<strong>氣態的蠟蒸氣</strong>才會與空氣中的<strong>氧氣 (O₂)</strong> 發生劇烈的化學反應（燃燒）。氧氣被消耗，並將蠟的碳(C)與氫(H)原子拆解，重組為上述提到的二氧化碳與水。
+                    </p>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="relative pl-8">
+                    <div class="absolute w-8 h-8 bg-slate-600 rounded-full -left-[18px] top-0 flex items-center justify-center text-white font-bold border-4 border-white shadow">4</div>
+                    <h4 class="text-xl font-bold text-slate-800">燭芯：碳化燃燒</h4>
+                    <p class="text-slate-600 mt-2">
+                        燭芯本身（通常是棉線）也會參與少量燃燒。它在高溫下會被烤焦、<strong>碳化</strong>變黑，最終變成灰燼。但它最主要的功能是作為「運輸蠟油的通道」，而不是主要的燃料。
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="text-center text-slate-500 text-sm mt-16 pb-8">
+        <p>這是一個化學反應與物理變化共同作用的完美例子。</p>
+    </footer>
+
+    <script>
+        // 動畫腳本
+        const stage = document.getElementById('animation-stage');
+        const particleCenter = document.getElementById('particle-center');
+        const candleModel = document.getElementById('candle-model');
+        const meltedWax = document.getElementById('melted-wax-indicator');
+        
+        const btnNext = document.getElementById('btn-next');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnReset = document.getElementById('btn-reset');
+        
+        const title = document.getElementById('step-title');
+        const desc = document.getElementById('step-desc');
+        const dots = document.querySelectorAll('.step-dot');
+        
+        let currentStep = 0;
+        let particleInterval;
+
+        const steps = [
+            {
+                title: "未點燃的蠟燭",
+                desc: "固態的石蠟與燭芯，尚未發生任何化學反應。",
+                action: () => {
+                    candleModel.classList.add('hidden-flame');
+                    meltedWax.classList.remove('opacity-100');
+                    meltedWax.classList.add('opacity-0');
+                    stopParticles();
+                }
+            },
+            {
+                title: "1. 點燃與熔化 (物理變化)",
+                desc: "點燃後，熱能使頂端的固態石蠟「熔化」成液態蠟油。",
+                action: () => {
+                    candleModel.classList.remove('hidden-flame');
+                    meltedWax.classList.remove('opacity-0');
+                    meltedWax.classList.add('opacity-100');
+                    stopParticles();
+                }
+            },
+            {
+                title: "2. 毛細現象與汽化 (物理變化)",
+                desc: "液態蠟沿燭芯上升，受高溫「汽化」成氣態蠟（黃色粒子）。",
+                action: () => {
+                    candleModel.classList.remove('hidden-flame');
+                    meltedWax.classList.add('opacity-100');
+                    startParticles('wax');
+                }
+            },
+            {
+                title: "3. 氧化反應 (化學變化)",
+                desc: "空氣中的氧氣（灰色粒子）靠近火焰，與氣態蠟發生劇烈反應。",
+                action: () => {
+                    startParticles('reaction');
+                }
+            },
+            {
+                title: "4. 產生新物質",
+                desc: "生成二氧化碳(綠色)、水蒸氣(藍色)散失，伴隨碳粒(黑色)與光熱。",
+                action: () => {
+                    startParticles('products');
+                }
+            }
+        ];
+
+        function updateUI() {
+            title.textContent = steps[currentStep].title;
+            desc.textContent = steps[currentStep].desc;
+            
+            dots.forEach((dot, index) => {
+                if (index === currentStep) {
+                    dot.classList.replace('bg-slate-300', 'bg-amber-500');
+                } else {
+                    dot.classList.replace('bg-amber-500', 'bg-slate-300');
+                }
+            });
+
+            btnPrev.disabled = currentStep === 0;
+            
+            if (currentStep === steps.length - 1) {
+                btnNext.classList.add('hidden');
+                btnReset.classList.remove('hidden');
+            } else {
+                btnNext.classList.remove('hidden');
+                btnReset.classList.add('hidden');
+                btnNext.textContent = currentStep === 0 ? "點燃蠟燭 (下一步)" : "下一步";
+            }
+
+            steps[currentStep].action();
+        }
+
+        btnNext.addEventListener('click', () => {
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                updateUI();
+            }
+        });
+
+        btnPrev.addEventListener('click', () => {
+            if (currentStep > 0) {
+                currentStep--;
+                updateUI();
+            }
+        });
+
+        btnReset.addEventListener('click', () => {
+            currentStep = 0;
+            updateUI();
+        });
+
+        // 微觀粒子系統
+        function createParticle(type) {
+            const p = document.createElement('div');
+            p.classList.add('particle', `particle-${type}`);
+            
+            // 計算相對於舞台的生成點位置
+            const rect = particleCenter.getBoundingClientRect();
+            const stageRect = stage.getBoundingClientRect();
+            
+            // 防止在未正確渲染時出錯
+            if (rect.width === 0) return; 
+
+            const centerX = rect.left - stageRect.left + rect.width / 2;
+            const centerY = rect.top - stageRect.top;
+
+            p.style.left = `${centerX}px`;
+            p.style.top = `${centerY}px`;
+
+            if (type === 'wax') {
+                // 氣態蠟從燭芯往上飄
+                p.style.animation = `floatUp ${1 + Math.random()}s ease-in forwards`;
+                p.style.left = `${centerX - 10 + Math.random() * 20}px`;
+            } 
+            else if (type === 'o2') {
+                // 氧氣從兩側飛入
+                const side = Math.random() > 0.5 ? 1 : -1;
+                p.style.setProperty('--start-x', `${side * (100 + Math.random() * 50)}px`);
+                p.style.setProperty('--start-y', `${-20 + Math.random() * 40}px`);
+                p.style.animation = `floatIn 1s ease-in forwards`;
+            }
+            else if (['co2', 'h2o', 'c'].includes(type)) {
+                // 產物向外飛散
+                p.style.setProperty('--end-x', `${(Math.random() - 0.5) * 150}px`);
+                p.style.setProperty('--end-y', `${-30 - Math.random() * 80}px`);
+                p.style.animation = `floatOut ${1.2 + Math.random()}s ease-out forwards`;
+            }
+
+            stage.appendChild(p);
+            
+            p.addEventListener('animationend', () => p.remove());
+        }
+
+        function stopParticles() {
+            clearInterval(particleInterval);
+            document.querySelectorAll('.particle').forEach(p => p.remove());
+        }
+
+        function startParticles(mode) {
+            stopParticles();
+            
+            particleInterval = setInterval(() => {
+                if (mode === 'wax' || mode === 'reaction' || mode === 'products') {
+                    if(Math.random() > 0.3) createParticle('wax');
+                }
+                if (mode === 'reaction' || mode === 'products') {
+                    if(Math.random() > 0.2) createParticle('o2');
+                }
+                if (mode === 'products') {
+                    if(Math.random() > 0.4) createParticle('co2');
+                    if(Math.random() > 0.4) createParticle('h2o');
+                    if(Math.random() > 0.6) createParticle('c');
+                }
+            }, 150);
+        }
+
+        // 啟動初始化
+        setTimeout(updateUI, 100);
+    </script>
+</body>
+</html>
